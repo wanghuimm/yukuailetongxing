@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>与快乐同行</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/fullpage-scroll.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 隐藏右侧滚动指示器 */
+        .scroll-indicator {
+            display: none;
+        }
+        
+        /* 确保模态框层级正确 */
+        .video-modal {
+            z-index: 10000 !important;
+        }
+        
+        /* 课程介绍屏右侧图片区域 - 铺满整个右侧 */
+        .course-right-full {
+            position: absolute;
+            top: 10%;
+            right: 0;
+            width: 65%;
+            height: 85%;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        /* 课程介绍屏右侧图片链接容器 */
+        .page-image-links {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+        }
+
+        /* 单个图片链接样式 - 简化版，无任何效果 */
+        .image-link {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+        }
+
+        /* 第二个图片在第一张图片下方 */
+        .image-link.extra-link {
+            z-index: 0;
+            top: 50px; /* 调整这个值来控制第二张图片下移的距离 */
+        }
+
+        /* 确保图片填充整个链接区域 */
+        .image-link .course-full-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* 移除原来的course-full-image样式 */
+        .course-full-image {
+            display: none; /* 隐藏原来的单个图片 */
+        }
+
+        /* 右下角播放按钮 - 位于右下角 */
+        .course-play-btn-bottom {
+            position: absolute;
+            bottom: 25%;
+            right: 18%;
+            width: 120px;
+            height: 120px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            z-index: 6;
+            padding: 0;
+        }
+
+        .course-play-icon {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        /* 课程报名屏样式 */
+        .join-section {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-3xl) var(--spacing-2xl);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .join-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .join-header {
+            text-align: center;
+            margin-bottom: var(--spacing-3xl);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .join-header h2 {
+            font-size: var(--font-size-3xl);
+            color: var(--color-text-primary);
+            margin-bottom: var(--spacing-sm);
+            font-weight: 600;
+        }
+
+        .join-header p {
+            font-size: var(--font-size-base);
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .join-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-xl);
+            margin-bottom: var(--spacing-3xl);
+            animation: fadeInUp 0.8s ease forwards 0.2s;
+            opacity: 0;
+        }
+
+        .join-card {
+            padding: var(--spacing-xl);
+            background-color: var(--color-bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            text-align: center;
+            transition: all var(--transition-base);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 取消所有悬停动画效果 */
+        .join-card:hover {
+            /* 移除 transform 和 box-shadow 变化 */
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 移除卡片悬停时的渐变效果 */
+        .join-card::before {
+            content: none; /* 完全移除伪元素 */
+        }
+
+        .join-card h3 {
+            font-size: var(--font-size-xl);
+            color: var(--color-text-primary);
+            margin-bottom: var(--spacing-md);
+            position: relative;
+            z-index: 1;
+        }
+
+        .join-card p {
+            font-size: var(--font-size-base);
+            color: var(--color-text-body);
+            margin-bottom: var(--spacing-lg);
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        .join-link {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            color: var(--color-text-highlight);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: var(--font-size-sm);
+            transition: color var(--transition-base); /* 只保留颜色变化 */
+            position: relative;
+            z-index: 1;
+            padding-bottom: 3px;
+        }
+
+        /* 简化下划线动画，只保留静态效果 */
+        .join-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0; /* 初始为0，悬停时才显示 */
+            height: 2px;
+            background-color: var(--color-text-highlight);
+            transition: width var(--transition-base) ease;
+            border-radius: 1px;
+        }
+
+        /* 仅在链接悬停时显示下划线 */
+        .join-link:hover::after {
+            width: 100%;
+        }
+
+        .join-link:hover {
+            color: var(--color-text-primary);
+            /* 移除 transform 变化 */
+        }
+
+        .join-link:hover i {
+            /* 移除 transform 变化 */
+        }
+
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--spacing-xl);
+            margin-top: var(--spacing-2xl);
+            animation: fadeInUp 0.8s ease forwards 0.4s;
+            opacity: 0;
+        }
+
+        .value-item {
+            text-align: center;
+            padding: var(--spacing-lg);
+            transition: all var(--transition-base);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 取消值项悬停动画 */
+        .value-item:hover {
+            transform: none;
+        }
+
+        /* 移除值项悬停时的渐变效果 */
+        .value-item::before {
+            content: none; /* 完全移除伪元素 */
+        }
+
+        .value-number {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-highlight);
+            margin-bottom: var(--spacing-md);
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .value-title {
+            font-size: var(--font-size-lg);
+            color: var(--color-text-primary);
+            margin-bottom: var(--spacing-sm);
+            position: relative;
+            z-index: 1;
+        }
+
+        .value-description {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-body);
+            line-height: 1.5;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 添加动画效果 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 1200px) {
+            .values-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .join-section {
+                padding: var(--spacing-xl) var(--spacing-lg);
+            }
+            
+            .join-header h2 {
+                font-size: var(--font-size-2xl);
+            }
+            
+            .join-header p {
+                font-size: var(--font-size-sm);
+            }
+            
+            .join-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .join-card {
+                padding: var(--spacing-lg);
+            }
+            
+            .values-grid {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-lg);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .join-section {
+                padding: var(--spacing-lg) var(--spacing-md);
+            }
+            
+            .join-header h2 {
+                font-size: var(--font-size-xl);
+            }
+            
+            .join-header p {
+                font-size: var(--font-size-xs);
+            }
+            
+            .join-card h3 {
+                font-size: var(--font-size-lg);
+            }
+            
+            .join-card p {
+                font-size: var(--font-size-sm);
+            }
+            
+            .value-title {
+                font-size: var(--font-size-base);
+            }
+            
+            .value-description {
+                font-size: var(--font-size-xs);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="global-nav" id="globalNav">
+        <a href="#" class="nav-logo">
+            <img src="images/logo/nav-logo.png" alt="与快乐同行" class="nav-logo-image">
+        </a>
+        
+        <ul class="nav-links">
+            <li class="nav-item"><a href="#hero" class="nav-link active">首页</a></li>
+            <li class="nav-item"><a href="#products" class="nav-link">课程信息</a></li>
+            <li class="nav-item"><a href="#about" class="nav-link">了解我们</a></li>
+            <li class="nav-item"><a href="#join" class="nav-link">课程报名</a></li>
+            <li class="lang-switcher">
+                <a href="#" class="active">CN</a>
+                <span class="separator">|</span>
+                <a href="#">EN</a>
+            </li>
+        </ul>
+        
+        <!-- 汉堡菜单按钮 -->
+        <button class="hamburger">
+            <div class="hamburger-line"></div>
+            <div class="hamburger-line"></div>
+            <div class="hamburger-line"></div>
+        </button>
+    </nav>
+    
+    <!-- 移动端导航面板 -->
+    <div class="mobile-nav">
+        <ul class="mobile-nav-links">
+            <li><a href="#hero">首页</a></li>
+            <li><a href="#products">课程信息</a></li>
+            <li><a href="#about">了解我们</a></li>
+            <li><a href="#join">课程报名</a></li>
+            <!-- 语言切换器 -->
+            <li class="lang-switcher">
+                <a href="#" class="active">CN</a>
+                <span class="separator">|</span>
+                <a href="#">EN</a>
+            </li>
+        </ul>
+    </div>
+    
+    <!-- 菜单遮罩层 -->
+    <div class="overlay"></div>
+    
+    <!-- 简化版视频弹窗 -->
+    <div id="videoModal" class="video-modal">
+        <button class="video-close-btn">&times;</button>
+        <div class="video-modal-content">
+            <video id="modalVideo" class="modal-video" controls>
+                <source src="images/2025/promo.mp4" type="video/mp4">
+                您的浏览器不支持视频标签。
+            </video>
+        </div>
+    </div>
+    
+    <!-- 全屏滚动容器 -->
+    <div id="scrollContainer" class="scroll-container">
+        <!-- 首页 Hero Banner -->
+        <section id="hero" class="fullpage-section">
+            <div class="hero-section">
+                <!-- 视频背景 -->
+                <div class="video-background">
+                    <video class="background-video" muted autoplay loop playsinline>
+                        <source src="images/2025/promo.mp4" type="video/mp4">
+                        您的浏览器不支持视频标签。
+                    </video>
+                    <div class="video-overlay"></div>
+                </div>
+                
+                <div class="hero-content section-content">
+                    <h1 class="hero-title">与快乐同行</h1>
+                    <p class="hero-subtitle">快乐与快乐</p>
+                    <p class="hero-tagline">WALK WITH HAPPINESS.</p>
+                    
+                    <!-- 首页视频播放器按钮 - 修改为三角形 -->
+                    <button class="hero-play-btn" id="heroPlayBtn">
+                        <div class="play-triangle"></div>
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 课程介绍屏 -->
+        <section id="products" class="fullpage-section">
+            <div class="main-container">
+                <!-- 右上角切换按钮 -->
+                <div class="top-right-tab">
+                    <div class="tab-container">
+                        <div class="tab-indicator"></div>
+                        <div class="tab-item active" data-index="0">
+                            <div class="tab-hover-bg"></div>
+                            课程介绍
+                        </div>
+                        <div class="tab-item" data-index="1">
+                            <div class="tab-hover-bg"></div>
+                            更多动态
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 左侧内容区域 -->
+                <div class="content-left section-content">
+                    <!-- 页面1 - 与快乐同行（默认显示） -->
+                    <div class="page-content page-1">
+                        <div class="hsr-header">
+                            <h1 class="main-title">与快乐同行</h1>
+                            <p class="subtitle">WALK WITH HAPPINESS</p>
+                            <div class="description">
+                                <p>品格世界出品</p>
+                                <p>你可以探索快乐的意义，结识新的伙伴，</p>
+                                <p>所有你想知道的，都将在同行的快乐中找到答案。</p>
+                            </div>
+                            <div class="links">
+                                <a href="#">READ MORE >></a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 页面2 - 国内游学课程（初始隐藏） -->
+                    <div class="page-content page-2" style="display: none;">
+                        <div class="hsr-header">
+                            <h1 class="main-title">国内游学课程</h1>
+                            <p class="subtitle">DOMESTIC STUDY TOUR</p>
+                            <div class="description">
+                                <p>探索华夏文明，体验多元文化</p>
+                                <p>我们的国内游学课程带您走进中国各地，从历史名城到自然奇观，</p>
+                                <p>在行走中学习，在体验中成长，感受中华文化的博大精深。</p>
+                            </div>
+                            <div class="course-features">
+                            </div>
+                            <div class="links">
+                                <a href="#">了解更多</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 页面3 - 国外游学课程（初始隐藏） -->
+                    <div class="page-content page-3" style="display: none;">
+                        <div class="hsr-header">
+                            <h1 class="main-title">国外游学课程</h1>
+                            <p class="subtitle">INTERNATIONAL STUDY TOUR</p>
+                            <div class="description">
+                                <p>跨文化体验，全球视野拓展</p>
+                                <p>我们的国外游学课程带您走向世界，体验多元文化，</p>
+                                <p>在全球化背景下培养国际视野和跨文化交流能力。</p>
+                            </div>
+                            <div class="course-features">
+                            </div>
+                            <div class="links">
+                                <a href="#">了解更多</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 分页器 -->
+                    <div class="pagination-section">
+                        <div class="pagination-container">
+                            <div class="page-btn active" data-page="1">1</div>
+                            <div class="page-btn" data-page="2">2</div>
+                            <div class="page-btn" data-page="3">3</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 右侧图片区域 - 铺满整个右侧 -->
+                <div class="course-right-full section-content">
+                    <!-- 分页1的图片链接 (默认显示) -->
+                    <div class="page-image-links page-1-links">
+                        <a href="#" class="image-link" data-page="1">
+                            <img src="images/08/10/3465.png" alt="课程介绍" class="course-full-img">
+                        </a>
+                        <!-- 第二张图片在第一张下方 -->
+                        <a href="https://example.com/page1-link2" target="_blank" class="image-link extra-link" data-page="1">
+                            <img src="images/08/03/365412aerp5b.png" alt="课程特色" class="course-full-img">
+                        </a>
+                    </div>
+                    
+                    <!-- 分页2的图片链接 (初始隐藏) -->
+                    <div class="page-image-links page-2-links" style="display: none;">
+                        <a href="" target="_blank" class="image-link" data-page="2">
+                            <img src="images/08/10/3467be43a.png" alt="国内游学" class="course-full-img">
+                        </a>
+                        <a href="https://example.com/page2-link2" target="_blank" class="image-link extra-link" data-page="2">
+                            <img src="images/08/03/45b2ef6g3c.png" alt="国内游学特色" class="course-full-img">
+                        </a>
+                    </div>
+                    
+                    <!-- 分页3的图片链接 (初始隐藏) -->
+                    <div class="page-image-links page-3-links" style="display: none;">
+                        <a href="https://example.com/page3-link1" target="_blank" class="image-link" data-page="3">
+                            <img src="images/08/10/3465.png" alt="国外游学" class="course-full-img">
+                        </a>
+                        <a href="https://example.com/page3-link2" target="_blank" class="image-link extra-link" data-page="3">
+                            <img src="images/08/03/365412aerp5b.png" alt="国外游学特色" class="course-full-img">
+                        </a>
+                    </div>
+                    
+                    <!-- 右下角播放按钮 -->
+                    <button class="course-play-btn-bottom" id="coursePlayBtn">
+                        <img src="images/08/41/apexc.png" alt="播放" class="course-play-icon">
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 了解我们屏 -->
+        <section id="about" class="fullpage-section">
+            <div class="about-section">
+                <div class="about-container section-content">
+                    <!-- 左侧装饰元素 -->
+                    <div class="about-decoration">
+                        <div class="decoration-line"></div>
+                        <div class="decoration-dots">
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 右侧内容区域 -->
+                    <div class="about-content">
+                        <div class="about-header">
+                            <h2 class="about-title">了解我们</h2>
+                            <div class="about-subtitle">ABOUT US</div>
+                        </div>
+                        
+                        <!-- 我们的愿景 -->
+                        <div class="about-block">
+                            <div class="about-block-header">
+                                <div class="block-number">01</div>
+                                <h3 class="block-title gradient-text">我们的愿景</h3>
+                            </div>
+                            <div class="about-block-content">
+                                <p class="highlight-text">2027年，让10万人愿意听讲我们的课程</p>
+                                <p>我们相信，教育不仅仅是知识的传递，更是心灵的触动和生命的启迪。通过创新的教育方式和丰富的内容体验，我们希望帮助每一位学员发现学习的乐趣，找到人生的方向。</p>
+                                <p>在这个快速变化的时代，我们致力于构建一个连接学员、家长和教育者的生态系统，让学习成为一场快乐而深刻的旅程。</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 关于与快乐同行 -->
+                        <div class="about-block">
+                            <div class="about-block-header">
+                                <div class="block-number">02</div>
+                                <h3 class="block-title gradient-text">关于与快乐同行</h3>
+                            </div>
+                            <div class="about-block-content">
+                                <p><strong>与快乐同行文化传播有限公司</strong>成立于2026年，总部位于江苏扬州。我们是一支由教育专家、心理学者、创意设计师和青年导师组成的专业团队。</p>
+                                <p>我们致力于探索AI与生活的联系，让更多的时间投入到人类无穷的想象能力中去。通过技术赋能教育，我们开发了一系列创新的学习工具和方法，让教育变得更加个性化、趣味化和高效化。</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 我们的使命 -->
+                        <div class="about-block">
+                            <div class="about-block-header">
+                                <div class="block-number">03</div>
+                                <h3 class="block-title gradient-text">我们的使命</h3>
+                            </div>
+                            <div class="about-block-content">
+                                <p>我们致力于通过创新的教育产品和服务，帮助青少年和年轻人在快乐中学习，在成长中发现自我，培养面向未来的核心能力。</p>
+                                <div class="mission-quote">
+                                    <div class="quote-mark">"</div>
+                                    <div class="quote-text">教育的本质不是灌输，而是点燃火焰</div>
+                                    <div class="quote-author">—— 苏格拉底</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 课程报名屏 -->
+        <section id="join" class="fullpage-section">
+            <div class="join-section">
+                <div class="join-container section-content">
+                    <div class="join-header">
+                        <h2>课程报名</h2>
+                        <p>JOIN OUR COURSES</p>
+                    </div>
+                    
+                    <div class="join-cards">
+                        <div class="join-card">
+                            <h3>国内课程</h3>
+                            <p>与快乐同行、国内游学、探索人生等多种有趣的课程</p>
+                            <a href="#" class="join-link">MORE INFORMATION <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                        
+                        <div class="join-card">
+                            <h3>国外课程</h3>
+                            <p>目前国外的课程只有国外游学，期待与各位伙伴一起共创更多可能！</p>
+                            <a href="#" class="join-link">MORE INFORMATION <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                    
+                    <div class="values-grid">
+                        <div class="value-item">
+                            <div class="value-number">>> 01</div>
+                            <h4 class="value-title">好玩的主题游学平台</h4>
+                            <p class="value-description">让每一段旅行充满想象</p>
+                        </div>
+                        <div class="value-item">
+                            <div class="value-number">>> 02</div>
+                            <h4 class="value-title">价值观</h4>
+                            <p class="value-description">说到做到，相互成就，有话直说，创新未来，追求极致</p>
+                        </div>
+                        <div class="value-item">
+                            <div class="value-number">>> 03</div>
+                            <h4 class="value-title">快乐工作用心成长</h4>
+                            <p class="value-description">有趣的课程助力成长，简单纯粹的快乐氛围</p>
+                        </div>
+                        <div class="value-item">
+                            <div class="value-number">>> 04</div>
+                            <h4 class="value-title">自由与共创</h4>
+                            <p class="value-description">相对宽松的课程时间，多彩的外出游学，共创课程的无限可能！</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 页脚屏（采用左右分栏设计） -->
+        <section id="footer" class="fullpage-section">
+            <div class="footer-section">
+                <div class="footer-container">
+                    <!-- 左右分栏布局 -->
+                    <div class="footer-layout">
+                        <!-- 左侧Logo区域 (35%) -->
+                        <div class="footer-left">
+                            <div class="footer-logo-container">
+                                <img src="images/logo/footer-logo.png" alt="与快乐同行" class="footer-logo">
+                            </div>
+                        </div>
+                        
+                        <!-- 右侧内容区域 (65%) -->
+                        <div class="footer-right">
+                            <!-- 新增顶部导航栏 -->
+                            <div class="footer-top-nav">
+                                <a href="#hero">首页</a>
+                                <a href="#products">课程信息</a>
+                                <a href="#about">了解我们</a>
+                                <a href="#join">课程报名</a>
+                                <a href="#news">课程动态</a>
+                            </div>
+                            
+                            <!-- 顶部文本段落 -->
+                            <div class="footer-top-text">
+                                <p>健康课程忠告：抵制不良课程，拒绝盗版课程。注意自我保护，谨防受骗上当。适度参加益脑，沉迷大平伤身。合理安排时间，享受健康生活。</p>
+                                <p>亲爱的市民朋友，江苏警方反诈办提醒您："962110"系专门针对避免您财产被骗受损而设，请您一旦收到来电，立即接听</p>
+                                <p>本网页由云南TianLang（天狼）科技为扬州与快乐同行开发</p>
+                            </div>
+                            
+                            <!-- 中间区域 -->
+                            <div class="footer-middle">
+                                <!-- 左侧图片区域 -->
+                                <div class="footer-images">
+                                    <a href="https://www.12377.cn" target="_blank" class="footer-image-link">
+                                        <img src="images/08/21/01.png" alt="网上有害信息举报专区" class="footer-image">
+                                    </a>
+                                    <img src="images/08/21/02.png" alt="96110" class="footer-image non-clickable">
+                                    <a href="#" class="footer-image-link">
+                                        <img src="images/08/21/03.png" alt="电子营业执照" class="footer-image">
+                                    </a>
+                                </div>
+                                
+                                <!-- 右侧政策链接 -->
+                                <div class="footer-policy-links">
+                                    <a href="#">隐私政策</a>
+                                    <a href="#">自律公约</a>
+                                    <a href="#">廉政举报</a>
+                                    <a href="#">联系我们</a>
+                                </div>
+                            </div>
+                            
+                            <!-- 底部版权信息 -->
+                            <div class="footer-bottom">
+                                <p>© 2025 TianLang Technology · 云南天狼科技有限公司 · 客服电话：暂无</p>
+                                <p>江苏公网安备号：暂无 | 增值电信业务经营许可证：暂无</p>
+                                <p>当前为开发状态，一切以后续上线为主</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <script src="js/fullpage-scroll.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

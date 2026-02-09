@@ -1,0 +1,122 @@
+/* ========== 全屏滚动专用样式 ========== */
+.scroll-container {
+    height: 100vh;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    /* 隐藏滚动条 */
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+}
+
+.scroll-container::-webkit-scrollbar {
+    display: none; /* Chrome, Safari and Opera */
+}
+
+.fullpage-section {
+    height: 100vh;
+    scroll-snap-align: start;
+    position: relative;
+    overflow: hidden;
+}
+
+/* 右侧滚动指示器 */
+.scroll-indicator {
+    position: fixed;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    z-index: 999;
+}
+
+.scroll-dots {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.scroll-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.5);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.scroll-dot:hover {
+    background-color: rgba(255, 255, 255, 0.8);
+    transform: scale(1.2);
+}
+
+.scroll-dot.active {
+    background-color: #4A90E2;
+    border-color: #4A90E2;
+    transform: scale(1.3);
+}
+
+.scroll-dot.active::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: -4px;
+    bottom: -4px;
+    border-radius: 50%;
+    border: 1px solid #4A90E2;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    70% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
+
+/* 当导航栏滚动后，调整滚动指示器颜色 */
+.global-nav.scrolled ~ .scroll-indicator .scroll-dot {
+    background-color: rgba(0, 0, 0, 0.3);
+    border-color: rgba(0, 0, 0, 0.2);
+}
+
+.global-nav.scrolled ~ .scroll-indicator .scroll-dot:hover {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.global-nav.scrolled ~ .scroll-indicator .scroll-dot.active {
+    background-color: #4A90E2;
+    border-color: #4A90E2;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .scroll-indicator {
+        right: 10px;
+    }
+    
+    .scroll-dots {
+        gap: 8px;
+    }
+    
+    .scroll-dot {
+        width: 10px;
+        height: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .scroll-indicator {
+        display: none; /* 在非常小的屏幕上隐藏滚动指示器 */
+    }
+}
